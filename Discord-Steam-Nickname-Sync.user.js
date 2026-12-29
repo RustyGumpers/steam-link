@@ -837,20 +837,20 @@
     function setupSteamApiKey() {
         const current = getSteamApiKey();
         const instructions =
-            'STEAM WEB API KEY SETUP\\n\\n' +
-            'WHY THIS IS NEEDED\\n' +
-            'The key lets the script retrieve your complete Steam friends list and profile names so it can sync local nicknames for linked Gump and Recruit members.\\n\\n' +
-            'HOW TO GET YOUR KEY\\n' +
-            '1. Open https://steamcommunity.com/dev/apikey.\\n' +
-            '2. Sign in to the same Steam account you use with this script.\\n' +
-            '3. Copy the 32-character Web API Key shown by Steam.\\n' +
-            '4. Return here and paste the key below.\\n\\n' +
-            'PRIVACY\\n' +
-            '• The key is saved only in this browser’s Tampermonkey storage.\\n' +
-            '• It is sent directly to Steam’s official Web API for friends and profile information.\\n' +
-            '• It is NOT sent to our Discord bot, Railway, or GitHub.\\n' +
-            '• We do not ask for your Steam password, session cookie, or Discord credentials.\\n\\n' +
-            'Nickname changes are submitted through your signed-in Steam Community session. Independent nickname verification is temporarily disabled.\\n\\n' +
+            'STEAM WEB API KEY SETUP\n\n' +
+            'WHY THIS IS NEEDED\n' +
+            'The key lets the script retrieve your complete Steam friends list and profile names so it can sync local nicknames for linked Gump and Recruit members.\n\n' +
+            'HOW TO GET YOUR KEY\n' +
+            '1. Open https://steamcommunity.com/dev/apikey.\n' +
+            '2. Sign in to the same Steam account you use with this script.\n' +
+            '3. Copy the 32-character Web API Key shown by Steam.\n' +
+            '4. Return here and paste the key below.\n\n' +
+            'PRIVACY\n' +
+            '• The key is saved only in this browser’s Tampermonkey storage.\n' +
+            '• It is sent directly to Steam’s official Web API for friends and profile information.\n' +
+            '• It is NOT sent to our Discord bot, Railway, or GitHub.\n' +
+            '• We do not ask for your Steam password, session cookie, or Discord credentials.\n\n' +
+            'Nickname changes are submitted through your signed-in Steam Community session. Independent nickname verification is temporarily disabled.\n\n' +
             'Paste your Steam Web API key below:';
         const key = prompt(instructions, current);
         if (key === null) return;
@@ -1274,7 +1274,7 @@
         syncNicknames(true).catch(error => {
             const message = error?.message || 'Nickname sync failed.';
             setStatus('Manual sync failed.', message);
-            alert('Discord Steam Sync failed.\\n\\n' + message);
+            alert('Discord Steam Sync failed.\n\n' + message);
         });
     }
 
@@ -1365,8 +1365,8 @@
         /* Stop action: yellow */
         #discord-steam-sync-panel button#discord-steam-sync-stop{background-color:#e6b83f!important;color:#222222!important}
         #discord-steam-sync-panel button:disabled{opacity:.5!important;cursor:not-allowed!important}
-        #discord-steam-sync-status{margin-top:4px!important;line-height:1.35!important;min-height:38px!important;color:#d7d7d7!important}
-        #discord-steam-sync-progress{margin-top:5px!important;color:#8f98a0!important;font-size:12px!important}
+        #discord-steam-sync-status{margin-top:4px!important;line-height:1.5!important;min-height:38px!important;color:#d7d7d7!important;white-space:pre-wrap!important}
+        #discord-steam-sync-progress{margin-top:7px!important;color:#8f98a0!important;font-size:12px!important;line-height:1.5!important;white-space:pre-wrap!important}
         #discord-steam-sync-panel{width:380px!important;max-height:75vh!important;overflow-y:auto!important}
     `;
 

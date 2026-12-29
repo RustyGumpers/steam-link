@@ -2,7 +2,7 @@
 
 // @name         Discord Steam Nickname Sync
 // @namespace    discord-steam-sync
-// @version      11.56
+// @version      11.57
 // @description  Sync Steam friend local nicknames from Discord roles.
 // @homepageURL  https://github.com/RustyGumpers/steam-link
 // @supportURL   https://github.com/RustyGumpers/steam-link/issues
@@ -836,40 +836,99 @@
 
     function setupSteamApiKey() {
         const current = getSteamApiKey();
-        const instructions =
-            'STEAM WEB API KEY SETUP\n\n' +
-            'WHY THIS IS NEEDED\n' +
-            'The key lets the script retrieve your complete Steam friends list and profile names so it can sync local nicknames for linked Gump and Recruit members.\n\n' +
-            'HOW TO GET YOUR KEY\n' +
-            '1. Open https://steamcommunity.com/dev/apikey.\n' +
-            '2. Sign in to the same Steam account you use with this script.\n' +
-            '3. Copy the 32-character Web API Key shown by Steam.\n' +
-            '4. Return here and paste the key below.\n\n' +
-            'PRIVACY\n' +
-            '• The key is saved only in this browser’s Tampermonkey storage.\n' +
-            '• It is sent directly to Steam’s official Web API for friends and profile information.\n' +
-            '• It is NOT sent to our Discord bot, Railway, or GitHub.\n' +
-            '• We do not ask for your Steam password, session cookie, or Discord credentials.\n\n' +
-            'Nickname changes are submitted through your signed-in Steam Community session. Independent nickname verification is temporarily disabled.\n\n' +
-            'Paste your Steam Web API key below:';
-        const key = prompt(instructions, current);
-        if (key === null) return;
-        const value = key.trim();
-        if (!value) {
-            setStatus('No API key entered. Your existing key was not changed.');
-            return;
+        const overlay = document.createElement('div');
+        overlay.style.cssText = 'position:fixed;inset:0;z-index:2147483647;background:rgba(0,0,0,.78);display:flex;align-items:center;justify-content:center;padding:20px;';
+        const panel = document.createElement('div');
+        panel.style.cssText = 'box-sizing:border-box;width:min(520px,100%);background:#20242b;color:#f1f1f1;border:1px solid #555;border-radius:10px;padding:22px;font:14px/1.5 Arial,sans-serif;box-shadow:0 8px 36px rgba(0,0,0,.5);';
+        const heading = document.createElement('h2');
+        heading.textContent = 'Steam Web API Key Setup';
+        heading.style.cssText = 'margin:0 0 14px;font-size:19px;color:#fff;';
+        const instructions = document.createElement('div');
+        instructions.style.cssText = 'margin-bottom:14px;';
+        instructions.append('HOW TO GET YOUR KEY');
+        const steps = document.createElement('ol');
+        steps.style.cssText = 'margin:8px 0 14px;padding-left:22px;';
+        const first = document.createElement('li');
+        first.append('Open ');
+        const link = document.createElement('a');
+        link.href = 'https://steamcommunity.com/dev/apikey';
+        link.textContent = 'Steam Web API Key page';
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        link.style.cssText = 'color:#75baff;text-decoration:underline;';
+        first.append(link, '.');
+        steps.append(first);
+        for (const step of [
+            'Sign in to the same Steam account you use with this script.',
+            'Copy the 32-character Web API Key shown by Steam.',
+            'Return here and paste the key below.'
+        ]) {
+            const item = document.createElement('li');
+            item.textContent = step;
+            steps.append(item);
         }
-        if (!STEAM_API_KEY_PATTERN.test(value)) {
-            setStatus('Invalid Steam Web API key. It should be 32 hexadecimal characters. Your saved key was not changed.');
-            alert('That does not look like a valid Steam Web API key. Your saved key was not changed.');
-            return;
+        instructions.append(steps, 'PRIVACY');
+        const privacy = document.createElement('ul');
+        privacy.style.cssText = 'margin:8px 0 14px;padding-left:22px;';
+        for (const itemText of [
+            'The key is saved only in this browser’s Tampermonkey storage.',
+            'It is sent directly to Steam’s official Web API for friends and profile information.',
+            'It is NOT sent to our Discord bot, Railway, or GitHub.',
+            'We do not ask for your Steam password, session cookie, or Discord credentials.'
+        ]) {
+            const item = document.createElement('li');
+            item.textContent = itemText;
+            privacy.append(item);
         }
-        try { GM_setValue(STEAM_API_KEY_STORAGE, value); }
-        catch {
-            setStatus('Could not save the Steam Web API key in Tampermonkey storage.');
-            return;
-        }
-        setStatus('Steam Web API key saved locally. You are ready to sync nicknames.');
+        const input = document.createElement('input');
+        input.type = 'password';
+        input.autocomplete = 'off';
+        input.placeholder = 'Paste your Steam Web API key';
+        input.value = current;
+        input.style.cssText = 'box-sizing:border-box;width:100%;padding:10px;margin:0 0 16px;background:#111820;color:#fff;border:1px solid #68717d;border-radius:5px;font:14px Arial,sans-serif;';
+        const actions = document.createElement('div');
+        actions.style.cssText = 'display:flex;justify-content:flex-end;gap:10px;';
+        const cancel = document.createElement('button');
+        cancel.type = 'button';
+        cancel.textContent = 'Cancel';
+        const save = document.createElement('button');
+        save.type = 'button';
+        save.textContent = 'Save Key';
+        for (const button of [cancel, save]) button.style.cssText = 'padding:9px 16px;border:0;border-radius:5px;cursor:pointer;font-weight:600;';
+        cancel.style.background = '#555';
+        cancel.style.color = '#fff';
+        save.style.background = '#1b75d0';
+        save.style.color = '#fff';
+        const close = () => overlay.remove();
+        cancel.addEventListener('click', close);
+        overlay.addEventListener('click', event => { if (event.target === overlay) close(); });
+        save.addEventListener('click', () => {
+            const value = input.value.trim();
+            if (!value) {
+                setStatus('No API key entered. Your existing key was not changed.');
+                close();
+                return;
+            }
+            if (!STEAM_API_KEY_PATTERN.test(value)) {
+                setStatus('Invalid Steam Web API key. It should be 32 hexadecimal characters. Your saved key was not changed.');
+                alert('That does not look like a valid Steam Web API key. Your saved key was not changed.');
+                return;
+            }
+            try { GM_setValue(STEAM_API_KEY_STORAGE, value); }
+            catch {
+                setStatus('Could not save the Steam Web API key in Tampermonkey storage.');
+                close();
+                return;
+            }
+            close();
+            setStatus('Steam Web API key saved locally. You are ready to sync nicknames.');
+        });
+        actions.append(cancel, save);
+        panel.append(heading, instructions, privacy, input, actions);
+        overlay.append(panel);
+        document.body.append(overlay);
+        input.focus();
+        input.select();
     }
 
     function removeSteamApiKey() {
@@ -1172,7 +1231,7 @@
                 ' old prefixes removed; ' + failed + ' update failures; ' + notFriends +
                 ' linked members are not Steam friends; ' + requestsSent + ' friend requests sent; ' +
                 requestPending + ' already pending; ' + requestCooldown + ' on 24-hour friend request cooldown; ' +
-                requestFailed + ' request failures. Nickname changes are not independently verified.'
+                requestFailed + ' request failures.'
             );
             if (failed > 0 || requestFailed > 0) {
                 throw new Error(
